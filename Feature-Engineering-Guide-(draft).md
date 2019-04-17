@@ -16,4 +16,12 @@ The specific context here is to engineer features to help with fraud - and credi
 
 - **email_name_nr_numbers** An int feature encoding the number of numbers in the email address. Fraudsters are more likely to use numbers in their email - or username. This could be a proxy for the age of the email (the older email address have taken the email names without the numbers) or a rather simplistic method to keep count of their email addresses to use for fraud (yes, we've seen `john.doe1003@`, `john.doe1004@`, `john.doe1005@`, ...).
 
-- **email_name_has_plus** A boolean feature encoding if the email uses a plus (`+`) sign. Some email providers allow you to add a plus sign. There is legit usage for this (one can track if the service sends you spam) and in that case the presence of a plus sign can be a proxy for technical aptitude (not everyone knows of this trick). A more nefarious use may be to create a unique email address to create multiple accounts. We want the model to see the difference between `maria.gonzalez@gmail.com` vs. `john.doe+spam@gmail.com`.
+- **email_name_has_plus** A boolean feature encoding if the email uses a plus (`+`) sign. Some email providers allow you to add a plus sign. There is legit usage for this (one can track if the service sends you spam) and in that case the presence of a plus sign can be a proxy for technical aptitude (not everyone knows of this trick). A more nefarious use may be to create a unique email address to create multiple accounts. We want the model to see the difference between `maria.gonzalez@gmail.com` vs. `john.doe+spam12@gmail.com`.
+
+- **email_name_nr_dots** An int feature for the number of dots in the email name. Similar to the plus sign trick, some email providers ignore the dots in the email, so mail to `john.doe@gmail.com` is delivered to `johndoe@gmail.com`.
+
+- **email_name_nr_underscores** An int feature for the number of underscores in the email name. The intuition: More underscores is less trustworthy.
+
+- **email_tld_is_gov** / **email_tld_is_edu** A boolean feature to denote an email address from a government or edu organization. The intuition is that .edu and .gov domains are more trustworthy than non-.edu / non-.gov domains.
+
+- **email_host_is_subdomain** A boolean feature which checks if the email address is on a subdomain.
