@@ -18,9 +18,13 @@ The specific context here is to engineer features to help with fraud - and credi
 
 - **email_name_legal_name_first_char_match** A boolean feature encoding a more simplistic form of name similarity. For instance, the legal name may contain many more family names, so that the distance score above suffers. We want the model to know that even though `mariag@gmail.com` and `Maria De Sauza Gonzalez` have a large distance, that they are still relatively similar.
 
+- **email_name_nr_characters** An int encoding the length of the email name. The intuition here is that extremely long or extremely short (`w@ww.com`) email names are anomalous. We've encountered email names of over 256 characters.
+
 - **email_name_nr_numbers** An int feature encoding the number of numbers in the email address. Fraudsters are more likely to use numbers in their email - or username. This could be a proxy for the age of the email (the older email address have taken the email names without the numbers) or a rather simplistic method to keep count of their email addresses to use for fraud (yes, we've seen `john.doe1003@`, `john.doe1004@`, `john.doe1005@`, ...).
 
-- **email_name_alpha_relative** A float value encoding the relative number of non-alpha characters (`1`, `_`, `.`) relative to the number of alpha characters. The intuition here is that `maria.gonzalez1982@gmail.com` looks more trustworthy than `k84413@gmail.com`. Created by dividing the number of alpha characters by the number of non-alpha characters.
+- **email_name_nr_non_alpha** An int feature encoding number of non-alpha characters. There are quite a lot of [non-alpha characters allowed](https://en.wikipedia.org/wiki/Email_address#Local-part) in the local email name part of an email address. This feature captures them all.
+
+- **email_name_alpha_relative** A float value encoding the relative number of non-alpha characters (`1`, `_`, `.`) relative to the number of alpha characters. The intuition here is that `maria.gonzalez1982@gmail.com` looks more trustworthy than `k84413@gmail.com`. Can be created by dividing the number of alpha characters (or total characters) by the number of non-alpha characters.
 
 - **email_name_has_plus** A boolean feature encoding if the email uses a plus (`+`) sign. Some email providers allow you to add a plus sign. There is legit usage for this (one can track if the service sends you spam) and in that case the presence of a plus sign can be a proxy for technical aptitude (not everyone knows of this trick). A more nefarious use may be to create a unique email address to create multiple accounts. We want the model to see the difference between `maria.gonzalez@gmail.com` vs. `john.doe+spam12@gmail.com`.
 
@@ -36,4 +40,6 @@ The specific context here is to engineer features to help with fraud - and credi
 
 - **email_host_popularity** A Label Count encoded feature of the email host. This treats very popular email hosts (`gmail`, `hotmail`) or very uncommon email hosts (`johndoeconstruction`, `mariaflowershop`) as similar. The intuition is that fraudsters may flock to a certain email host.
 
-- **email_tld_popularity** A Label Count encoded feature of the email tld. This shows the model the difference between a common tld (`.com`) and an uncommon tld (`.info`). In interaction with other features, it also encodes the fact that `@gmail.com` is different from `@gmail.biz`.
+- **email_tld_popularity** A Label Count encoded feature of the email tld. This shows the model the difference between a common TLD (`.com`) and an uncommon TLD (`.info`). In interaction with other features, it also encodes the fact that `@gmail.com` is different from `@gmail.biz`.
+
+- **email_tld_nr_chars** An int feature denoting length of the email address. In more recent years the amount of TLD's has grown. There are now TLD's such as `.marketing` or `.amazon`. We want our model to treat these longer TLD's as similar, and distinguish them from TLD's such as `.ai` or `.io`.
