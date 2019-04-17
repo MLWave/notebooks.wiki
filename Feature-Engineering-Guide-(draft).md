@@ -4,7 +4,9 @@ The specific context here is to engineer features to help with fraud - and credi
 
 - **email_host_is_throwaway** A boolean feature to check if email provider is a temporary email address. Some people may use a so-called throwaway email host. The intuition is that people who use a disposable email address are less trustworthy than people who use a more common - or personal - email provider. We want our model to see the difference between `johndoe@johndoeconstruction.com` and `johndoe@mailinator.com`. To create this feature we may use a [freely available list of disposable emails](https://github.com/wesbos/burner-email-providers/blob/master/emails.txt), add it to a set, and check set membership. The list may be updated, without retraining the model, though retraining the model may help improve performance.
 
-- **email_name_readability_score** A float value to encode how likely the email name is a real name. The intuition is that people who are serious about their email address use a real name, making them more trustworthy. We want the model to see the difference between `maria.gonzalez@gmail.com`, `beermaster@gmail.com`, and `xhsdaffbpaxu@gmail.com`. For creating this feature we fit a 2-char Markov model on a corpus of names. This Markov model encodes the probability that one char follows another char. Taking the average gives us a readability score, which assigns increasingly lower probability to email names that are unlikely to be real names.
+- **email_nr_seen_before** An int feature encoding how many times the email was seen before by the company. The intuition here is that emails with a history with the company are less likely to be fraudsters.
+
+- **email_name_readability_score** A float value to encode how likely the email name is a real name. The intuition is that people who are serious about their email address use a real name, making them more trustworthy. We want the model to see the difference between `maria.gonzalez@gmail.com`, `beermaster@gmail.com`, and `xhsdaffbpaxu@gmail.com`. For creating this feature we fit a 2-char Markov model on a corpus of names. This Markov model encodes the probability that one char follows another char. Taking the average gives us a readability score, which assigns increasingly lower probability to email names that are unlikely to be real names. An added benefit of this encoding is that similar names get a similar encoding. For instance: `student1403931@school.edu` will have a value very close to `student1403942@school.edu`, allowing the model to see that these email addresses are very similar.
 
 - **external_data_provider_email_age** An int feature encoding the days since the email address was first seen. There are external data providers that offers the age of the email address. Perhaps they've bought up large amounts of mailing - or spam lists and can calculate when the address was first added or when an email was first delivered to the address. The intuition is that email addresses which have a longer history are more trustworthy: fraudsters use relatively new email addresses, as they have to change email addresses for every new attempt. Our model needs to know if the email address was around for years vs. just a few days.
 
@@ -16,6 +18,8 @@ The specific context here is to engineer features to help with fraud - and credi
 
 - **email_name_nr_numbers** An int feature encoding the number of numbers in the email address. Fraudsters are more likely to use numbers in their email - or username. This could be a proxy for the age of the email (the older email address have taken the email names without the numbers) or a rather simplistic method to keep count of their email addresses to use for fraud (yes, we've seen `john.doe1003@`, `john.doe1004@`, `john.doe1005@`, ...).
 
+- **email_name_alpha_relative** A float value encoding the relative number of non-alpha characters (`1`, `_`, `.`) relative to the number of alpha characters. The intuition here is that `maria.gonzalez1982@gmail.com` looks more trustworthy than `k84413@gmail.com`. Created by dividing the number of alpha characters by the number of non-alpha characters.
+
 - **email_name_has_plus** A boolean feature encoding if the email uses a plus (`+`) sign. Some email providers allow you to add a plus sign. There is legit usage for this (one can track if the service sends you spam) and in that case the presence of a plus sign can be a proxy for technical aptitude (not everyone knows of this trick). A more nefarious use may be to create a unique email address to create multiple accounts. We want the model to see the difference between `maria.gonzalez@gmail.com` vs. `john.doe+spam12@gmail.com`.
 
 - **email_name_nr_dots** An int feature for the number of dots in the email name. Similar to the plus sign trick, some email providers ignore the dots in the email, so mail to `john.doe@gmail.com` is delivered to `johndoe@gmail.com`.
@@ -24,4 +28,10 @@ The specific context here is to engineer features to help with fraud - and credi
 
 - **email_tld_is_gov** / **email_tld_is_edu** A boolean feature to denote an email address from a government or edu organization. The intuition is that .edu and .gov domains are more trustworthy than non-.edu / non-.gov domains.
 
-- **email_host_is_subdomain** A boolean feature which checks if the email address is on a subdomain.
+- **email_host_is_subdomain** A boolean feature that checks if the email address is on a subdomain.
+
+- **email_is_self_inviter** A float feature encoding similarity between email name and the email name of an inviter. This is a very specific feature for the case where users may invite other users. Some people will abuse that to invite accounts they created themselves.
+
+- **email_host_popularity** A Label Count encoded feature of the email host. This treats very popular email hosts (`gmail`, `hotmail`) or very uncommon email hosts (`johndoeconstruction`, `mariaflowershop`) as similar. The intuition is that fraudsters may flock to a certain email host.
+
+- **email_tld_popularity** A Label Count encoded feature of the email tld. This shows the model the difference between a common tld (`.com`) and an uncommon tld (`.info`). In interaction with other features, it also encodes the fact that `@gmail.com` is different from `@gmail.biz`.
